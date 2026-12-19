@@ -27,7 +27,6 @@ PARTIALS = ["icons", "nav", "footer"]
 # A new page must match one of these, or the script stops with an error.
 PAGES = [
     ("index.html", {"ROOT": "", "HOME": "", "HOME_LINK": "#top", "current": None}),
-    ("learn.html", {"ROOT": "", "HOME": "index.html", "HOME_LINK": "index.html", "current": "learn"}),
     # GitHub Pages serves 404.html for any missing address, at any depth,
     # so its links must start from the site root.
     ("404.html", {"ROOT": "/", "HOME": "/index.html", "HOME_LINK": "/index.html", "current": None}),

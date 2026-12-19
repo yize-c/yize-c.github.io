@@ -16,7 +16,7 @@ import sync_partials  # noqa: E402
 
 NAV = (
     '<a href="{{HOME_LINK}}">duck</a> <a href="{{HOME}}#about">About</a> '
-    '<a href="{{ROOT}}learn.html"{{CURRENT:learn}}>Learn</a>'
+    '<a href="{{HOME}}#projects"{{CURRENT:projects}}>Projects</a> <img src="{{ROOT}}duck.png">'
 )
 
 
@@ -41,7 +41,7 @@ class SyncPartialsTests(unittest.TestCase):
         self.write("partials/icons.html", "<svg></svg>")
         self.write("partials/nav.html", NAV + "\n")
         self.write("partials/footer.html", "<footer>{{ROOT}}x</footer>\n")
-        for rel in ["index.html", "learn.html", "404.html", "projects/demo.html"]:
+        for rel in ["index.html", "404.html", "projects/demo.html"]:
             self.write(rel, page())
 
     def write(self, rel, text):
@@ -64,13 +64,12 @@ class SyncPartialsTests(unittest.TestCase):
 
     def test_render_fills_placeholders_per_page(self):
         cases = {
-            "index.html": '<a href="#top">duck</a> <a href="#about">About</a> <a href="learn.html">Learn</a>',
-            "learn.html": '<a href="index.html">duck</a> <a href="index.html#about">About</a> '
-            '<a href="learn.html" aria-current="page">Learn</a>',
+            "index.html": '<a href="#top">duck</a> <a href="#about">About</a> '
+            '<a href="#projects">Projects</a> <img src="duck.png">',
             "404.html": '<a href="/index.html">duck</a> <a href="/index.html#about">About</a> '
-            '<a href="/learn.html">Learn</a>',
+            '<a href="/index.html#projects">Projects</a> <img src="/duck.png">',
             "projects/demo.html": '<a href="../index.html">duck</a> <a href="../index.html#about">About</a> '
-            '<a href="../learn.html">Learn</a>',
+            '<a href="../index.html#projects" aria-current="page">Projects</a> <img src="../duck.png">',
         }
         for rel, nav in cases.items():
             self.assertEqual(sync_partials.render(NAV, sync_partials.settings_for(rel)), nav, rel)
@@ -85,7 +84,7 @@ class SyncPartialsTests(unittest.TestCase):
     def test_main_updates_pages_and_keeps_markers(self):
         code, out, _ = self.run_main()
         self.assertEqual(code, 0)
-        self.assertEqual(out, "Updated: 404.html, index.html, learn.html, projects/demo.html\n")
+        self.assertEqual(out, "Updated: 404.html, index.html, projects/demo.html\n")
         self.assertEqual(
             self.read("projects/demo.html"),
             page(
@@ -94,7 +93,7 @@ class SyncPartialsTests(unittest.TestCase):
                 footer="<footer>../x</footer>",
             ),
         )
-        self.assertEqual(self.run_main(), (0, "All 4 pages were already up to date.\n", ""))
+        self.assertEqual(self.run_main(), (0, "All 3 pages were already up to date.\n", ""))
 
     def test_check_reports_without_writing(self):
         before = self.read("index.html")
@@ -102,16 +101,16 @@ class SyncPartialsTests(unittest.TestCase):
         self.assertEqual((code, out), (1, ""))
         self.assertEqual(
             err,
-            "These pages do not match partials/:\n  404.html\n  index.html\n  learn.html\n"
+            "These pages do not match partials/:\n  404.html\n  index.html\n"
             "  projects/demo.html\nRun: python3 scripts/sync_partials.py\n",
         )
         self.assertEqual(self.read("index.html"), before)
         self.run_main()
-        self.assertEqual(self.run_main("--check"), (0, "All 4 pages match partials/.\n", ""))
+        self.assertEqual(self.run_main("--check"), (0, "All 3 pages match partials/.\n", ""))
 
     def test_page_without_markers_fails(self):
-        self.write("learn.html", "<body></body>\n")
-        with self.assertRaisesRegex(SystemExit, "learn.html: expected exactly one '<!-- partial:icons"):
+        self.write("404.html", "<body></body>\n")
+        with self.assertRaisesRegex(SystemExit, "404.html: expected exactly one '<!-- partial:icons"):
             self.run_main()
 
     def test_page_missing_from_pages_list_fails(self):

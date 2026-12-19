@@ -316,7 +316,6 @@
 
 /* ---------- Sections and grids ---------- */
 .section { padding: 56px 0 8px; }
-.section-intro { color: var(--muted); }
 .grid { display: grid; gap: 16px; }
 .equal-rows { grid-auto-rows: 1fr; }
 @media (min-width: 721px) {

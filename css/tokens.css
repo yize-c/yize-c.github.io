@@ -6,7 +6,7 @@
    Breakpoints (the only three used anywhere):
      phone   max-width: 600px
      tablet  min-width: 721px  (two columns start here)
-     desktop min-width: 901px  (top nav instead of the bottom bar; SQL list column)
+     desktop min-width: 901px  (top nav instead of the bottom bar)
    ========================================================================== */
 
 /* ---------- Font ---------- */
